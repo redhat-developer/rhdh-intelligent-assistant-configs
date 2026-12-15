@@ -32,7 +32,13 @@ jobs:
         uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
 
       - name: Create env/values.env
-        run: cp env/default-values.env env/values.env
+        run: |
+          # Load the question validation shield without calling a model in this test.
+          sed \
+            -e 's/^ENABLE_VALIDATION=.*/ENABLE_VALIDATION=question_validity/' \
+            -e 's/^VALIDATION_PROVIDER=.*/VALIDATION_PROVIDER=smoke-test/' \
+            -e 's/^VALIDATION_MODEL_NAME=.*/VALIDATION_MODEL_NAME=placeholder/' \
+            env/default-values.env > env/values.env
 
       - name: Strip OKP config for smoke test
         run: yq -i 'del(.rag)' lightspeed-core-configs/lightspeed-stack.yaml
@@ -40,11 +46,8 @@ jobs:
       - name: Start services
         run: docker compose --env-file env/default-values.env -f compose/compose.yaml up -d --wait --wait-timeout 120
 
-      - name: Verify lightspeed-core models
-        run: |
-          response=$(curl -fsS http://localhost:8080/v1/models)
-          echo "lightspeed-core models: $response"
-          echo "$response" | grep -q 'sentence-transformers'
+      - name: Verify loaded Lightspeed Core config
+        run: bash scripts/verify-smoke-config.sh
 
       - name: Collect logs on failure
         if: failure()

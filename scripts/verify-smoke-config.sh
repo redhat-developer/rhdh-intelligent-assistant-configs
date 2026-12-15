@@ -20,10 +20,14 @@ set -euo pipefail
 base_url="${1:-http://localhost:8080}"
 config=$(curl -fsS "${base_url%/}/v1/config" | jq -e '.configuration')
 
+failures=0
+
 check_config() {
-  if ! jq -e "$2" <<< "$config" >/dev/null; then
-    echo "Lightspeed Core config check failed: $1" >&2
-    exit 1
+  if jq -e "$2" <<< "$config" >/dev/null; then
+    echo "PASS: $1"
+  else
+    echo "FAIL: $1" >&2
+    failures=$((failures + 1))
   fi
 }
 
@@ -46,5 +50,10 @@ check_config "question validation shield loaded with the smoke-test model" '
     and .provider_id == "question_validity"
     and .config.model_id == "smoke-test/placeholder")
 '
+
+if (( failures > 0 )); then
+  echo "Lightspeed Core config checks failed: ${failures}." >&2
+  exit 1
+fi
 
 echo "Lightspeed Core loaded the expected smoke-test configuration."

@@ -23,7 +23,7 @@ on:
 jobs:
   regression:
     if: github.event.pull_request.head.repo.full_name == github.repository
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 45
     # Keep credentials in this protected environment.
     environment: lightspeed-regression
@@ -42,14 +42,14 @@ jobs:
 
     steps:
       - name: Check out candidate configuration
-        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           ref: ${{ github.event.pull_request.head.sha }}
           path: rhdh-intelligent-assistant-configs
           persist-credentials: false
 
       - name: Check out regression suite
-        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           repository: Jdubrick/lightspeed-regression-testing
           ref: 89eb10a6e7346ea817175f62ed3c1a375b7654f6 # release-2.1
@@ -107,7 +107,7 @@ jobs:
 
       - name: Upload regression results
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: lightspeed-regression-results
           path: lightspeed-regression-testing/results/
